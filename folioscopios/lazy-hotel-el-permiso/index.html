@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lazy Hotel, el permiso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Un solo mundo: dormitorio de noche. Papel de rayas, luz de lámpara, sábanas. Una escena por pantalla, avanza sola. */
+:root{--night:#1b2145;--wall:#252c5c;--stripe:#2f3872;--lamp:#f6d77a;--sheet:#eef0fb;--blush:#f2a7b5;--leaf:#7fc8a9;--muted:#aab0dc;
+--display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"Figtree",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--night);color:var(--sheet);font-family:var(--body);overflow:hidden;
+background-image:repeating-linear-gradient(90deg,var(--wall) 0 22px,var(--night) 22px 44px);transition:filter 1.2s}
+body.dim{filter:brightness(.38)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#stage{position:relative;height:100%;max-width:560px;margin:0 auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#bars{position:absolute;top:12px;left:16px;right:16px;display:flex;gap:2px;z-index:3}
+#bars i{flex:1;height:3px;border-radius:2px;background:rgba(238,240,251,.22);overflow:hidden}
+#bars i b{display:block;height:100%;width:0;background:var(--lamp)}
+.scene{position:absolute;inset:0;padding:56px 24px 96px;display:flex;flex-direction:column;justify-content:center;gap:18px;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
+.scene.on{opacity:1;visibility:visible}
+.act{font:600 13px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--lamp)}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.04;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(52px,16vw,88px)}
+h2{font-size:clamp(30px,8.4vw,46px)}
+.scene p{font-size:clamp(17px,4.6vw,21px);line-height:1.4;color:var(--muted);max-width:30ch}
+.scene p strong{color:var(--sheet);font-weight:600}
+.scene.on h1,.scene.on h2{animation:up .7s .1s both}
+.scene.on p{animation:up .7s .5s both}
+.scene.on p+p{animation-delay:1.6s}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+svg.art{width:min(100%,300px);height:auto;display:block;overflow:visible}
+.l{fill:none;stroke:var(--sheet);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.f{fill:var(--sheet)}.y{fill:var(--lamp)}.p{fill:var(--blush)}.n{fill:var(--night)}.g{fill:var(--leaf)}
+svg text{font-family:var(--display);font-weight:800}
+.on .rise{animation:rise 1.4s 1s both}
+@keyframes rise{from{transform:translateY(46px)}}
+.on .slide{animation:slide 1.6s 1s both}
+@keyframes slide{from{transform:translateX(-70px)}}
+.on .roll{animation:roll 4s 1.2s both ease-in}
+@keyframes roll{to{transform:translateX(260px)}}
+.on .wob{animation:wob 1s .8s 3 both;transform-origin:185px 105px}
+@keyframes wob{50%{transform:rotate(180deg)}to{transform:rotate(360deg)}}
+.on .blink{animation:blink 2.4s 1s infinite}
+@keyframes blink{0%,44%,56%,to{opacity:1}50%{opacity:0}}
+.on .zz{animation:zz 3s infinite both}
+.on .zz+.zz{animation-delay:1s}
+@keyframes zz{from{opacity:0;transform:translateY(10px)}40%{opacity:1}to{opacity:0;transform:translateY(-16px)}}
+.on .peek{animation:peek 3s 1s infinite alternate both}
+@keyframes peek{from{transform:translateX(0)}to{transform:translateX(16px)}}
+.on .lose{animation:lose 1.2s 3.2s both}
+@keyframes lose{to{opacity:.12;transform:translateY(-8px) rotate(-6deg)}}
+.paper{background:var(--sheet);color:var(--night);border-radius:6px;padding:20px;max-width:340px;position:relative;font-size:16px;line-height:1.45}
+.paper h3{font:800 20px/1.1 var(--display);margin-bottom:10px}
+.paper small{display:block;margin-top:12px;color:#5a6194;font-size:13px}
+.paper u{text-decoration-color:var(--blush);text-decoration-thickness:2px}
+.stamp{position:absolute;right:10px;bottom:10px;border:3px solid #d2536b;color:#d2536b;font:800 13px/1.1 var(--display);padding:6px 8px;border-radius:4px;transform:rotate(-9deg);text-transform:uppercase;letter-spacing:.06em}
+.on .stamp{animation:stamp .35s 2s both}
+@keyframes stamp{from{opacity:0;transform:rotate(-9deg) scale(2.2)}}
+#ctl{position:absolute;left:16px;right:16px;bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:3}
+#ctl button,.again{font:600 15px/1 var(--body);color:var(--night);background:var(--lamp);border:0;border-radius:999px;padding:12px 18px;cursor:pointer}
+#ctl button.ghost{background:rgba(238,240,251,.14);color:var(--sheet)}
+button:focus-visible{outline:3px solid var(--sheet);outline-offset:3px}
+#count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.again{align-self:flex-start;margin-top:6px}
+.tag{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="bed" viewBox="0 0 200 80" overflow="visible"><rect x="0" y="6" width="10" height="70" rx="4" class="f"/><rect x="14" y="26" width="48" height="18" rx="9" class="p"/><rect x="8" y="40" width="186" height="28" rx="8" class="f"/><path d="M20 68v10M184 68v10" class="l"/></symbol>
+<pattern id="st" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="8" height="16" fill="#2f3872"/><rect x="8" width="8" height="16" fill="#3b4590"/></pattern>
+</defs></svg>
+
+<main id="stage" aria-label="Lazy Hotel, pieza que avanza sola. Toca la derecha para avanzar y la izquierda para volver.">
+<div id="bars" aria-hidden="true"></div>
+
+<section class="scene on" data-d="5">
+<svg class="art" viewBox="0 0 240 110" aria-hidden="true"><circle cx="52" cy="56" r="34" class="y"/><circle cx="68" cy="46" r="30" class="n"/><text x="120" y="70" font-size="34" class="f zz">z</text><text x="150" y="50" font-size="26" class="f zz">z</text></svg>
+<h1>Lazy Hotel</h1>
+<p>No compras una habitación.</p>
+<span class="tag">Concepto en borrador. Todo lo que sigue son ideas.</span>
+</section>
+
+<section class="scene" data-d="6">
+<h2>Compras el permiso para no hacer nada.</h2>
+<p><strong>Ni pensar nada.</strong></p>
+</section>
+
+<section class="scene">
+<span class="act">La entrada</span>
+<svg class="art" viewBox="0 0 240 120" aria-hidden="true"><g class="rise"><rect x="62" y="10" width="34" height="62" rx="7" class="f"/><circle cx="150" cy="42" r="22" class="l"/><path d="M150 28v14l9 7" class="l"/></g><rect x="30" y="70" width="180" height="46" rx="6" class="y"/><rect x="30" y="70" width="180" height="12" rx="6" fill="#d9b84f"/></svg>
+<h2>Entregas el móvil y el reloj.</h2>
+<p>Firmas el permiso. Te lo receta el personal, no lo pides tú.</p>
+</section>
+
+<section class="scene">
+<span class="act">Uno. No hacer nada</span>
+<svg class="art" viewBox="0 0 240 110" aria-hidden="true"><use href="#bed" x="4" y="10" width="100" height="40"/><use href="#bed" x="126" y="10" width="100" height="40"/><use href="#bed" x="64" y="62" width="100" height="40"/></svg>
+<h2>Todo el hotel es el dormitorio de alguien.</h2>
+<p>El lobby también. No hay sillas, hay camas y sofás hondos.</p>
+</section>
+
+<section class="scene">
+<span class="act">Uno. No hacer nada</span>
+<svg class="art" viewBox="0 0 240 130" aria-hidden="true"><path d="M80 30l30-12h20l30 12 16 34-18 8-6-16v66H88V56l-6 16-18-8z" class="f"/><path d="M100 30v90M112 22v98M128 22v98M140 30v90" stroke="#f2a7b5" stroke-width="4"/><circle cx="120" cy="50" r="3" class="n"/><circle cx="120" cy="72" r="3" class="n"/><circle cx="120" cy="94" r="3" class="n"/></svg>
+<h2>Te dan un pijama al llegar.</h2>
+<p>Sin ropa de calle, nadie parece listo para algo.</p>
+</section>
+
+<section class="scene" data-d="6">
+<span class="act">Uno. No hacer nada</span>
+<svg class="art" viewBox="0 0 240 130" aria-hidden="true"><g class="rise"><rect x="150" y="34" width="13" height="56" rx="6" class="f"/><circle cx="156" cy="24" r="9" fill="none" stroke="#f6d77a" stroke-width="4"/><path d="M156 33v14" stroke="#f6d77a" stroke-width="4"/></g><use href="#bed" x="20" y="44" width="200" height="80"/><rect x="92" y="78" width="124" height="36" rx="8" class="p"/><path d="M40 40a10 10 0 0120 0zM36 42h28" class="l"/></svg>
+<h2>La recepción es una cama.</h2>
+<p>Tocas el timbre y sale una mano del edredón con tu llave.</p>
+</section>
+
+<section class="scene" data-d="6.5">
+<span class="act">Uno. No hacer nada</span>
+<svg class="art" viewBox="0 0 240 130" aria-hidden="true"><rect width="240" height="130" rx="8" fill="url(#st)"/><circle cx="120" cy="40" r="20" fill="url(#st)" stroke="#eef0fb" stroke-opacity=".25" stroke-width="1.5"/><rect x="92" y="62" width="56" height="68" rx="18" fill="url(#st)" stroke="#eef0fb" stroke-opacity=".25" stroke-width="1.5"/><g class="blink"><circle cx="113" cy="38" r="3.5" class="f"/><circle cx="128" cy="38" r="3.5" class="f"/></g></svg>
+<h2>El personal finge ser invisible.</h2>
+<p>Su pijama tiene el mismo estampado que la pared. Si los miras, se quedan quietos.</p>
+</section>
+
+<section class="scene">
+<span class="act">Uno. No hacer nada</span>
+<svg class="art" viewBox="0 0 240 130" aria-hidden="true"><g class="peek"><circle cx="128" cy="34" r="16" class="f"/><rect x="96" y="52" width="62" height="60" rx="16" class="p"/><path d="M108 112v10M146 112v10" class="l"/><circle cx="133" cy="32" r="2.5" class="n"/></g><ellipse cx="112" cy="50" rx="16" ry="34" class="g"/><ellipse cx="92" cy="62" rx="12" ry="26" class="g" transform="rotate(-24 92 62)"/><ellipse cx="132" cy="62" rx="12" ry="26" class="g" transform="rotate(24 132 62)"/><path d="M92 92h40l-6 32h-28z" class="y"/></svg>
+<h2>Andan de puntillas.</h2>
+<p>Y se esconden mal detrás de las plantas.</p>
+</section>
+
+<section class="scene">
+<span class="act">Uno. No hacer nada</span>
+<svg class="art" viewBox="0 0 240 130" aria-hidden="true"><g class="slide"><rect x="56" y="106" width="76" height="6" rx="3" class="y"/><rect x="70" y="92" width="18" height="14" rx="3" class="f"/><circle cx="110" cy="100" r="7" class="p"/></g><use href="#bed" x="20" y="24" width="200" height="80"/></svg>
+<h2>El desayuno sale de debajo de la cama.</h2>
+<p>Alguien empuja la bandeja. No ves a nadie.</p>
+</section>
+
+<section class="scene" data-d="6">
+<span class="act">Uno. No hacer nada</span>
+<svg class="art" viewBox="0 0 240 90" aria-hidden="true"><text x="0" y="70" font-size="72" class="y">9:00</text><text x="186" y="40" font-size="26" class="f zz">z</text><text x="208" y="24" font-size="20" class="f zz">z</text></svg>
+<h2>Servicio de no-despertador.</h2>
+<p>Te llaman a las nueve: <strong>«Buenos días. Siga durmiendo.»</strong></p>
+</section>
+
+<section class="scene">
+<span class="act">Uno. No hacer nada</span>
+<svg class="art" viewBox="0 0 240 140" aria-hidden="true"><rect x="70" y="6" width="100" height="130" rx="14" class="f"/><circle cx="120" cy="34" r="14" class="n"/><text x="120" y="88" font-size="17" text-anchor="middle" class="n">MOLESTAR</text><path d="M88 100h64" stroke="#f2a7b5" stroke-width="4" stroke-linecap="round"/></svg>
+<h2>El cartel de la puerta dice «Molestar».</h2>
+<p>Nadie lo cuelga. No molestar viene de serie.</p>
+</section>
+
+<section class="scene">
+<span class="act">Uno. No hacer nada</span>
+<svg class="art" viewBox="0 0 240 130" aria-hidden="true"><circle cx="120" cy="62" r="52" class="f"/><circle cx="120" cy="62" r="52" fill="none" stroke="#e0607a" stroke-width="12"/><text x="120" y="84" font-size="62" text-anchor="middle" class="n">2</text><path d="M120 114v16" class="l"/></svg>
+<h2>Velocidad máxima en pasillos: 2 km/h.</h2>
+<p>Hay multas por prisa.</p>
+</section>
+
+<section class="scene">
+<span class="act">Uno. No hacer nada</span>
+<svg class="art" viewBox="0 0 240 130" aria-hidden="true"><rect x="60" y="14" width="120" height="110" rx="10" class="f"/><path d="M60 24a10 10 0 0110-10h100a10 10 0 0110 10v20H60z" class="p"/><path d="M88 8v16M152 8v16" class="l"/><text x="120" y="98" font-size="38" text-anchor="middle" class="n">DOM</text></svg>
+<h2>Hoy es domingo.</h2>
+<p>Mañana también.</p>
+</section>
+
+<section class="scene" data-d="6.5" data-dim="1">
+<span class="act">Uno. No hacer nada</span>
+<svg class="art" viewBox="0 0 240 130" aria-hidden="true"><path d="M60 8h120M88 8v20M152 8v20" class="l"/><circle cx="120" cy="72" r="46" class="y"/><circle cx="120" cy="72" r="30" fill="none" stroke="#d9b84f" stroke-width="3"/><circle cx="120" cy="72" r="6" fill="#d9b84f"/></svg>
+<h2>Suena el gong de siesta.</h2>
+<p>Se apagan las luces de todo el edificio a la vez.</p>
+</section>
+
+<section class="scene">
+<span class="act">Uno. No hacer nada</span>
+<svg class="art" viewBox="0 0 240 130" aria-hidden="true"><rect x="130" y="6" width="96" height="60" rx="6" class="l"/><circle cx="170" cy="22" r="6" class="y"/><path d="M170 28l-4 16-12 10M166 44l12 6v10M168 32l-12 4M169 32l12 6" stroke="#f6d77a" stroke-width="3" fill="none" stroke-linecap="round"/><use href="#bed" x="8" y="62" width="160" height="64"/></svg>
+<h2>El gimnasio tiene camas.</h2>
+<p>Miras un vídeo de gente haciendo ejercicio.</p>
+</section>
+
+<section class="scene" data-d="6.5">
+<span class="act">Uno. No hacer nada</span>
+<svg class="art" viewBox="0 0 240 110" aria-hidden="true"><g class="roll"><use href="#bed" x="0" y="14" width="150" height="60"/><rect x="50" y="42" width="94" height="24" rx="8" class="p"/><circle cx="20" cy="84" r="8" class="y"/><circle cx="134" cy="84" r="8" class="y"/></g><path d="M0 96h240" class="l" opacity=".35"/></svg>
+<h2>No hay check-out.</h2>
+<p>Sales cuando te despiertes. Si no te despiertas, te sacan rodando en la cama.</p>
+</section>
+
+<section class="scene" data-d="6.5">
+<span class="act">Dos. No pensar nada</span>
+<svg class="art" viewBox="0 0 240 130" aria-hidden="true"><g class="lose"><rect x="78" y="6" width="84" height="116" rx="6" class="f"/><path d="M92 30h10M92 52h10M92 74h10M92 96h10" stroke="#e0607a" stroke-width="5" stroke-linecap="round"/><path d="M112 30h36M112 52h28M112 74h36M112 96h20" stroke="#1b2145" stroke-width="4" stroke-linecap="round"/></g></svg>
+<h2>Consigna de pendientes.</h2>
+<p>Dejas tu lista de tareas en una taquilla al entrar. <strong>A veces la pierden.</strong></p>
+</section>
+
+<section class="scene" data-d="7.5">
+<span class="act">Dos. No pensar nada</span>
+<svg class="art" viewBox="0 0 240 130" aria-hidden="true"><circle cx="70" cy="80" r="22" class="f"/><rect x="40" y="104" width="60" height="26" rx="12" class="p"/><circle cx="104" cy="54" r="5" class="f"/><circle cx="118" cy="42" r="8" class="f"/><ellipse cx="168" cy="36" rx="46" ry="30" class="f"/><text x="168" y="52" font-size="44" text-anchor="middle" class="n blink">?</text></svg>
+<h2>Pensador de guardia.</h2>
+<p>Le cuentas tu problema y lo piensa él mientras duermes.</p>
+<p>Te deja la respuesta en una nota al salir.</p>
+</section>
+
+<section class="scene" data-d="6">
+<span class="act">Dos. No pensar nada</span>
+<svg class="art" viewBox="0 0 240 130" aria-hidden="true"><circle cx="52" cy="34" r="16" class="p"/><circle cx="118" cy="34" r="16" class="p"/><circle cx="85" cy="70" r="46" class="p"/><ellipse cx="85" cy="84" rx="20" ry="15" class="f"/><circle cx="85" cy="78" r="5" class="n"/><circle cx="68" cy="58" r="4" class="n"/><circle cx="102" cy="58" r="4" class="n"/><g class="wob"><rect x="164" y="84" width="42" height="42" rx="8" class="f"/><circle cx="175" cy="95" r="4" class="n"/><circle cx="185" cy="105" r="4" class="n"/><circle cx="195" cy="115" r="4" class="n"/></g></svg>
+<h2>Oso decide.</h2>
+<p>Cualquier duda se le pregunta al mayordomo de peluche. Tira un dado.</p>
+</section>
+
+<section class="scene">
+<span class="act">Dos. No pensar nada</span>
+<svg class="art" viewBox="0 0 240 130" aria-hidden="true"><circle cx="120" cy="65" r="56" class="f"/><circle cx="120" cy="65" r="4" class="n"/><path d="M120 17v8M120 105v8M72 65h8M160 65h8" stroke="#1b2145" stroke-width="4" stroke-linecap="round"/></svg>
+<h2>¿Qué hora es?</h2>
+<p>Los relojes no tienen agujas. La respuesta siempre es <strong>«es pronto»</strong>.</p>
+</section>
+
+<section class="scene">
+<span class="act">Dos. No pensar nada</span>
+<div class="paper"><h3>Carta</h3><u>Lo de hoy.</u><small>No hay segundo plato que elegir. Tampoco primero.</small></div>
+<h2>La carta tiene un solo plato.</h2>
+</section>
+
+<section class="scene" data-d="6.5">
+<span class="act">Dos. No pensar nada</span>
+<svg class="art" viewBox="0 0 240 100" aria-hidden="true"><path d="M40 86c-22 0-28-26-12-42 2 12 10 12 10 2 0-14 8-24 16-30-2 16 16 22 16 44 0 16-12 26-30 26z" class="y"/><path d="M106 20l-6 18M126 14l-6 18M146 20l-6 18M112 54l-6 18M134 50l-6 18" stroke="#aab0dc" stroke-width="4" stroke-linecap="round"/><g class="peek"><ellipse cx="196" cy="54" rx="24" ry="14" class="p"/><path d="M172 54l-16-12v24z" class="p"/><circle cx="206" cy="50" r="3" class="n"/></g></svg>
+<h2>Nadie puede pensar en nada.</h2>
+<p>Por eso hay fuego, lluvia, una pecera y alguien que te lee. Ocupan la cabeza sin pedirle nada.</p>
+</section>
+
+<section class="scene" data-d="7.5">
+<span class="act">La salida</span>
+<div class="paper"><h3>Justificante</h3>Se autoriza a <u>quien lo presente</u> a no haber hecho nada ni pensado nada durante su estancia.<small>Lazy Hotel. Válido ante jefes, familia y uno mismo.</small><span class="stamp">Permiso<br>concedido</span></div>
+<h2>Te llevas un justificante.</h2>
+<p>Como el del médico.</p>
+</section>
+
+<section class="scene" data-d="7">
+<span class="act">La salida</span>
+<div class="paper"><small style="margin:0 0 8px">Respuesta automática</small><h3>Estoy en el Lazy Hotel.</h3>No estoy pensando en esto.</div>
+<h2>Y tu correo contesta solo.</h2>
+</section>
+
+<section class="scene" data-d="8">
+<h2>No compras una habitación.</h2>
+<p><strong>Compras permiso para no hacer nada. Ni pensar nada.</strong></p>
+<button class="again" id="again" type="button">Ver otra vez</button>
+</section>
+
+<div id="ctl">
+<button class="ghost" id="prev" type="button">Atrás</button>
+<span id="count" aria-live="off"></span>
+<button id="play" type="button">Pausa</button>
+</div>
+</main>
+
+<script>
+(function(){
+var sc=[].slice.call(document.querySelectorAll('.scene')),bars=document.getElementById('bars'),
+play=document.getElementById('play'),count=document.getElementById('count'),stage=document.getElementById('stage'),
+i=0,t=0,last=0,reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,playing=!reduced,fills=[];
+sc.forEach(function(){var s=document.createElement('i'),b=document.createElement('b');s.appendChild(b);bars.appendChild(s);fills.push(b)});
+function dur(){return (parseFloat(sc[i].dataset.d)||5.5)*1000}
+function label(){play.textContent=playing?'Pausa':(i===sc.length-1&&t>=dur()?'Repetir':'Reproducir')}
+function show(n){i=Math.max(0,Math.min(sc.length-1,n));t=0;
+ sc.forEach(function(s,k){s.classList.toggle('on',k===i)});
+ document.body.classList.toggle('dim',!!sc[i].dataset.dim);
+ fills.forEach(function(b,k){b.style.width=k<i?'100%':'0'});
+ count.textContent=(i+1)+' / '+sc.length;label()}
+function tick(now){var dt=last?now-last:0;last=now;
+ if(playing){t+=Math.min(dt,200);var d=dur();
+  if(t>=d){if(i<sc.length-1)show(i+1);else{t=d;playing=false;label()}}
+  fills[i].style.width=Math.min(100,t/dur()*100)+'%'}
+ requestAnimationFrame(tick)}
+function restart(){playing=true;show(0)}
+play.addEventListener('click',function(e){e.stopPropagation();
+ if(!playing&&i===sc.length-1&&t>=dur())return restart();playing=!playing;label()});
+document.getElementById('prev').addEventListener('click',function(e){e.stopPropagation();show(i-1)});
+document.getElementById('again').addEventListener('click',function(e){e.stopPropagation();restart()});
+stage.addEventListener('click',function(e){var r=stage.getBoundingClientRect();
+ if(e.clientX-r.left<r.width*.3)show(i-1);else if(i<sc.length-1)show(i+1)});
+document.addEventListener('keydown',function(e){
+ if(e.key==='ArrowRight')show(i+1);else if(e.key==='ArrowLeft')show(i-1);
+ else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();playing=!playing;label()}});
+show(0);requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

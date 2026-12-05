@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lazy Hotel en primera persona</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Punto de vista del huésped: cada escena es lo que ve. Rótulo pequeño arriba. Parpadeo entre escenas. */
+:root{--night:#1b2145;--wall:#252c5c;--stripe:#2f3872;--floor:#141937;--lamp:#f6d77a;--sheet:#eef0fb;--blush:#f2a7b5;--leaf:#7fc8a9;--muted:#aab0dc;--skin:#f0cdb8;
+--display:"Bricolage Grotesque","Trebuchet MS",sans-serif;--body:"Figtree",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#0d1028;color:var(--sheet);font-family:var(--body);overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#stage{position:relative;height:100%;max-width:480px;margin:0 auto;overflow:hidden;background:var(--night);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#bars{position:absolute;top:10px;left:14px;right:14px;display:flex;gap:2px;z-index:5}
+#bars i{flex:1;height:3px;border-radius:2px;background:rgba(238,240,251,.25);overflow:hidden}
+#bars i b{display:block;height:100%;width:0;background:var(--lamp)}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+.scene.on{opacity:1;visibility:visible}
+.scene.dim svg.pov{filter:brightness(1)}
+.scene.dim.on svg.pov{animation:push 8s linear both,dark 2.5s 3s both}
+@keyframes dark{to{filter:brightness(.25)}}
+svg.pov{position:absolute;inset:0;width:100%;height:100%;display:block;transform-origin:50% 48%}
+.scene.on svg.pov{animation:push 8s linear both}
+.scene.on svg.walk{animation:walk 8s linear both}
+@keyframes push{from{transform:scale(1)}to{transform:scale(1.06)}}
+@keyframes walk{from{transform:scale(1)}to{transform:scale(1.38)}}
+.cap{position:absolute;top:24px;left:14px;right:14px;z-index:4;background:rgba(15,19,46,.86);border-radius:12px;padding:10px 14px 12px;display:flex;flex-direction:column;gap:4px}
+.cap b{font:600 12px/1.2 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--lamp)}
+.cap p{font-size:clamp(16px,4.4vw,19px);line-height:1.3}
+.scene.on .cap p{animation:up .6s .3s both}
+.scene.on .cap p+p{animation-delay:3s}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.lid{position:absolute;left:0;right:0;height:0;background:#070916;z-index:6;pointer-events:none}
+#lt{top:0}#lb{bottom:0}
+.blinking .lid{animation:lid .55s ease-in-out}
+@keyframes lid{50%{height:51%}}
+.f{fill:var(--sheet)}.y{fill:var(--lamp)}.p{fill:var(--blush)}.n{fill:var(--night)}.g{fill:var(--leaf)}.k{fill:var(--skin)}.d{fill:var(--floor)}.w{fill:#3b4590}
+.l{fill:none;stroke:var(--sheet);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+svg text{font-family:var(--display);font-weight:800}
+.on .rise{animation:rise 1.2s 3s both}
+@keyframes rise{from{transform:translateY(90px)}}
+.on .reach{animation:reach 2.4s .6s both}
+@keyframes reach{from{transform:translateY(160px)}}
+.on .drop{animation:drop 1.4s .8s both}
+.on .drop2{animation:drop 1.4s 1.5s both}
+@keyframes drop{from{transform:translateY(-150px);opacity:0}}
+.on .sign{stroke-dasharray:220;animation:sign 1.6s 3.4s both}
+@keyframes sign{from{stroke-dashoffset:220}}
+.on .lose{animation:lose 1s 3.6s both}
+@keyframes lose{to{opacity:0}}
+.on .blink{animation:blink 2.6s 1s infinite}
+@keyframes blink{0%,44%,56%,to{opacity:1}50%{opacity:0}}
+.on .zz{animation:zz 3s infinite both}
+.on .zz2{animation:zz 3s 1.2s infinite both}
+@keyframes zz{from{opacity:0;transform:translateY(8px)}40%{opacity:1}to{opacity:0;transform:translateY(-14px)}}
+.on .peek{animation:peek 2.6s 1s infinite alternate both}
+@keyframes peek{to{transform:translateX(14px)}}
+.on .ring{animation:ring .18s 6 alternate}
+@keyframes ring{to{transform:translate(3px,-2px)}}
+.on .tray{animation:tray 1.8s 1s both}
+@keyframes tray{from{transform:translateY(-150px)}}
+.on .die{animation:die 2.4s 3s both;transform-box:fill-box;transform-origin:center}
+@keyframes die{from{transform:translate(-90px,-60px) rotate(-540deg)}}
+.on .run{animation:run .5s infinite alternate}
+@keyframes run{to{transform:translateY(-6px)}}
+.on .flame{animation:flame .7s infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes flame{to{transform:scaleY(1.14) scaleX(.94)}}
+.on .stamp{animation:stamp .35s 3.6s both;transform-box:fill-box;transform-origin:center}
+@keyframes stamp{from{opacity:0;transform:scale(2.4)}}
+.on .give{animation:give 1.4s .8s both}
+@keyframes give{from{transform:translateX(-200px)}}
+.end{display:flex;flex-direction:column;justify-content:center;gap:18px;padding:56px 26px 96px;background:var(--night);background-image:repeating-linear-gradient(90deg,var(--wall) 0 22px,var(--night) 22px 44px)}
+.end h2{font:800 clamp(32px,9vw,46px)/1.04 var(--display);text-wrap:balance}
+.end p{font-size:clamp(18px,4.8vw,22px);line-height:1.4;max-width:26ch}
+#ctl{position:absolute;left:14px;right:14px;bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:5}
+#ctl button,.again{font:600 15px/1 var(--body);color:var(--night);background:var(--lamp);border:0;border-radius:999px;padding:12px 18px;cursor:pointer}
+#ctl button.ghost{background:rgba(15,19,46,.8);color:var(--sheet)}
+button:focus-visible{outline:3px solid var(--sheet);outline-offset:3px}
+#count{font-size:13px;color:var(--sheet);background:rgba(15,19,46,.8);padding:6px 10px;border-radius:999px;font-variant-numeric:tabular-nums}
+.again{align-self:flex-start}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<pattern id="st" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="12" height="24" fill="#252c5c"/><rect x="12" width="12" height="24" fill="#2f3872"/></pattern>
+<symbol id="bed" viewBox="0 0 200 80" overflow="visible"><rect x="0" y="6" width="10" height="70" rx="4" class="f"/><rect x="14" y="26" width="48" height="18" rx="9" class="p"/><rect x="8" y="40" width="186" height="28" rx="8" class="f"/><path d="M20 68v10M184 68v10" class="l"/></symbol>
+<g id="room"><rect width="360" height="392" fill="url(#st)"/><rect y="390" width="360" height="170" class="d"/><rect y="384" width="360" height="8" class="w"/></g>
+<g id="mybed"><rect x="124" y="386" width="46" height="90" rx="21" class="p"/><rect x="190" y="386" width="46" height="90" rx="21" class="p"/><path d="M-20 560V452q200-46 400 0v108z" class="f"/><path d="M-20 498q200-46 400 0" fill="none" stroke="#f2a7b5" stroke-width="6" opacity=".6"/></g>
+<g id="hand"><rect x="-28" y="30" width="56" height="280" rx="16" class="f"/><path d="M-28 62h56M-28 88h56M-28 114h56" stroke="#f2a7b5" stroke-width="6"/><rect x="-22" y="-28" width="44" height="68" rx="20" class="k"/><ellipse cx="-25" cy="8" rx="9" ry="16" class="k"/></g>
+<g id="hall"><polygon points="0,0 360,0 230,190 130,190" fill="#1f2550"/><polygon points="0,0 130,190 130,330 0,560" fill="url(#st)"/><polygon points="360,0 230,190 230,330 360,560" fill="url(#st)"/><rect x="130" y="190" width="100" height="140" class="w"/><polygon points="0,560 130,330 230,330 360,560" class="d"/><polygon points="96,560 158,330 202,330 264,560" class="p" opacity=".45"/></g>
+<g id="staff"><circle cx="0" cy="0" r="18" fill="url(#st)" stroke="#eef0fb" stroke-opacity=".28" stroke-width="1.5"/><rect x="-26" y="20" width="52" height="92" rx="18" fill="url(#st)" stroke="#eef0fb" stroke-opacity=".28" stroke-width="1.5"/></g>
+</defs></svg>
+
+<main id="stage" aria-label="Lazy Hotel visto desde los ojos de un huésped. Avanza solo. Toca la derecha para avanzar y la izquierda para volver.">
+<div id="bars" aria-hidden="true"></div>
+<div class="lid" id="lt"></div><div class="lid" id="lb"></div>
+
+<section class="scene on">
+<div class="cap"><b>11:30</b><p>Llegas con prisa. Como siempre.</p><p>Empujas la puerta.</p></div>
+<svg class="pov" viewBox="0 0 360 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#room"/><rect x="105" y="150" width="150" height="240" rx="6" class="w" stroke="#eef0fb" stroke-width="3"/><rect x="118" y="164" width="124" height="96" rx="4" fill="#252c5c"/><rect x="118" y="272" width="124" height="104" rx="4" fill="#252c5c"/><rect x="110" y="110" width="140" height="32" rx="6" class="y"/><text x="180" y="132" font-size="16" text-anchor="middle" class="n">LAZY HOTEL</text><circle cx="238" cy="268" r="7" class="y"/><rect x="92" y="392" width="176" height="22" rx="4" class="p" opacity=".6"/><use href="#hand" class="reach" transform="translate(246 330) rotate(-10)"/></svg>
+</section>
+
+<section class="scene">
+<div class="cap"><b>Recepción</b><p>La recepción es una cama. Tocas el timbre.</p><p>Sale una mano del edredón con tu llave.</p></div>
+<svg class="pov" viewBox="0 0 360 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#room"/><g class="rise"><rect x="226" y="196" width="16" height="96" rx="8" class="k"/><circle cx="234" cy="182" r="11" fill="none" stroke="#f6d77a" stroke-width="5"/><path d="M234 193v20" stroke="#f6d77a" stroke-width="5"/></g><use href="#bed" x="40" y="236" width="290" height="116"/><rect x="140" y="288" width="186" height="52" rx="10" class="p"/><rect x="60" y="420" width="240" height="140" rx="8" class="w"/><path d="M152 452a28 28 0 0156 0z" class="y"/><path d="M142 454h76" stroke="#d9b84f" stroke-width="6" stroke-linecap="round"/><circle cx="180" cy="420" r="5" class="y"/><use href="#hand" class="reach" transform="translate(196 452) rotate(-6)"/></svg>
+</section>
+
+<section class="scene">
+<div class="cap"><b>El permiso</b><p>Entregas el móvil y el reloj.</p><p>Firmas. El permiso te lo receta el personal, no lo pides tú.</p></div>
+<svg class="pov" viewBox="0 0 360 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="360" height="560" class="w"/><rect x="50" y="150" width="260" height="170" rx="14" class="y"/><rect x="62" y="162" width="236" height="146" rx="8" fill="#d9b84f"/><rect x="92" y="180" width="60" height="110" rx="10" class="n drop"/><g class="drop2"><rect x="206" y="176" width="20" height="118" rx="6" class="n"/><circle cx="216" cy="235" r="28" class="f"/><circle cx="216" cy="235" r="3" class="n"/></g><rect x="70" y="350" width="220" height="150" rx="6" class="f"/><text x="88" y="384" font-size="18" class="n">PERMISO</text><path d="M88 404h170M88 422h140" stroke="#aab0dc" stroke-width="4" stroke-linecap="round"/><path class="sign" d="M150 470c12-22 20-22 22 0s14-30 24-10 12 10 40-4" fill="none" stroke="#1b2145" stroke-width="3" stroke-linecap="round"/><use href="#hand" transform="translate(280 470) rotate(-28)"/></svg>
+</section>
+
+<section class="scene">
+<div class="cap"><b>Consigna de pendientes</b><p>Tu lista de tareas se queda en una taquilla.</p><p>A veces la pierden.</p></div>
+<svg class="pov" viewBox="0 0 360 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#room"/><g class="w" stroke="#eef0fb" stroke-width="2"><rect x="50" y="150" width="84" height="110" rx="4"/><rect x="138" y="150" width="84" height="110" rx="4"/><rect x="226" y="150" width="84" height="110" rx="4"/><rect x="50" y="264" width="84" height="110" rx="4"/><rect x="226" y="264" width="84" height="110" rx="4"/></g><rect x="138" y="264" width="84" height="110" rx="4" class="d" stroke="#eef0fb" stroke-width="2"/><g class="lose"><rect x="152" y="276" width="56" height="86" rx="4" class="f"/><path d="M160 292h8M160 308h8M160 324h8M160 340h8" stroke="#e0607a" stroke-width="4" stroke-linecap="round"/><path d="M174 292h26M174 308h20M174 324h26M174 340h14" stroke="#1b2145" stroke-width="3" stroke-linecap="round"/></g><g class="y"><circle cx="124" cy="205" r="3"/><circle cx="212" cy="205" r="3"/><circle cx="300" cy="205" r="3"/><circle cx="124" cy="319" r="3"/><circle cx="300" cy="319" r="3"/></g></svg>
+</section>
+
+<section class="scene">
+<div class="cap"><b>Es pronto</b><p>Te miras. Pijama y zapatillas, como todos.</p><p>Sin ropa de calle, nadie parece listo para algo.</p></div>
+<svg class="pov" viewBox="0 0 360 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="360" height="560" class="d"/><rect x="40" y="130" width="280" height="430" rx="10" class="w" opacity=".5"/><ellipse cx="146" cy="200" rx="26" ry="40" class="p"/><ellipse cx="214" cy="200" rx="26" ry="40" class="p"/><circle cx="146" cy="176" r="10" class="f"/><circle cx="214" cy="176" r="10" class="f"/><polygon points="124,236 168,236 176,360 112,360" class="f"/><polygon points="192,236 236,236 248,360 184,360" class="f"/><polygon points="40,560 96,350 264,350 320,560" class="f"/><path d="M110 360l-28 200M140 352l-12 208M180 350v210M220 352l12 208M250 360l28 200" stroke="#f2a7b5" stroke-width="7"/><circle cx="180" cy="400" r="6" class="n"/><circle cx="180" cy="450" r="7" class="n"/><circle cx="180" cy="506" r="8" class="n"/></svg>
+</section>
+
+<section class="scene" data-d="8">
+<div class="cap"><b>Lobby</b><p>El lobby es un dormitorio. No hay sillas.</p><p>El personal finge ser invisible. Si lo miras, se queda quieto.</p></div>
+<svg class="pov" viewBox="0 0 360 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#room"/><path d="M180 0v120" class="l"/><path d="M150 150a30 30 0 0160 0z" class="y"/><use href="#staff" transform="translate(292 190)"/><g class="blink"><circle cx="286" cy="188" r="3.5" class="f"/><circle cx="299" cy="188" r="3.5" class="f"/></g><g class="peek"><circle cx="70" cy="214" r="15" class="f"/><rect x="46" y="230" width="52" height="70" rx="16" class="p"/><circle cx="75" cy="212" r="2.5" class="n"/></g><ellipse cx="58" cy="236" rx="15" ry="36" class="g"/><ellipse cx="40" cy="250" rx="11" ry="26" class="g" transform="rotate(-24 40 250)"/><ellipse cx="76" cy="250" rx="11" ry="26" class="g" transform="rotate(24 76 250)"/><path d="M40 282h36l-5 30H45z" class="y"/><use href="#bed" x="110" y="262" width="120" height="48"/><circle cx="150" cy="282" r="9" class="k"/><use href="#bed" x="36" y="330" width="150" height="60"/><rect x="92" y="358" width="90" height="22" rx="8" class="p"/><circle cx="86" cy="356" r="11" class="k"/><use href="#bed" x="200" y="336" width="150" height="60"/><rect x="258" y="364" width="88" height="22" rx="8" class="y"/><circle cx="250" cy="362" r="11" class="k"/><text x="96" y="330" font-size="20" class="f zz">z</text><text x="262" y="336" font-size="20" class="f zz2">z</text><use href="#bed" x="70" y="430" width="230" height="92"/></svg>
+</section>
+
+<section class="scene" data-d="8">
+<div class="cap"><b>Pasillo</b><p>Velocidad máxima: 2 km/h. Hay multas por prisa.</p><p>Preguntas la hora. «Es pronto.»</p></div>
+<svg class="pov walk" viewBox="0 0 360 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#hall"/><circle cx="180" cy="236" r="24" class="f"/><circle cx="180" cy="236" r="3" class="n"/><path d="M180 216v5M180 251v5M160 236h5M195 236h5" stroke="#1b2145" stroke-width="3" stroke-linecap="round"/><g transform="translate(76 250) skewY(22)"><circle r="26" class="f"/><circle r="26" fill="none" stroke="#e0607a" stroke-width="7"/><text y="12" font-size="34" text-anchor="middle" class="n">2</text></g><g transform="translate(262 222) skewY(-22)"><rect width="50" height="58" rx="5" class="f"/><rect width="50" height="16" rx="5" class="p"/><text x="25" y="46" font-size="18" text-anchor="middle" class="n">DOM</text></g><polygon points="18,240 60,268 60,470 18,560" fill="#3b4590" opacity=".8"/><polygon points="342,240 300,268 300,470 342,560" fill="#3b4590" opacity=".8"/></svg>
+</section>
+
+<section class="scene">
+<div class="cap"><b>Tu cama</b><p>Te tumbas a mediodía. Nadie te ha pedido nada.</p><p>En el pomo hay un cartel de «Molestar». Nadie lo cuelga.</p></div>
+<svg class="pov" viewBox="0 0 360 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#room"/><rect x="120" y="150" width="120" height="236" rx="5" class="w" stroke="#eef0fb" stroke-width="3"/><circle cx="222" cy="270" r="6" class="y"/><rect x="196" y="262" width="52" height="84" rx="8" class="f"/><circle cx="222" cy="278" r="9" class="w"/><text x="222" y="318" font-size="9" text-anchor="middle" class="n">MOLESTAR</text><rect x="40" y="170" width="52" height="70" rx="4" class="l"/><path d="M48 226l14-20 10 12 8-8 6 16z" class="g"/><use href="#mybed"/></svg>
+</section>
+
+<section class="scene">
+<div class="cap"><b>Es pronto</b><p>Suena el teléfono de la mesilla.</p><p>«Buenos días. Siga durmiendo.»</p></div>
+<svg class="pov" viewBox="0 0 360 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#room"/><rect x="80" y="320" width="200" height="110" rx="6" class="w" stroke="#eef0fb" stroke-width="3"/><path d="M96 372h168" class="l" opacity=".5"/><circle cx="180" cy="350" r="5" class="y"/><path d="M110 320v-70" class="l"/><path d="M82 250a28 34 0 0156 0z" class="y"/><g class="ring"><rect x="170" y="280" width="90" height="40" rx="10" class="p"/><path d="M162 276c0-18 106-18 106 0v10h-22v-8h-62v8h-22z" class="f"/><circle cx="215" cy="302" r="10" class="f"/></g><path d="M270 256l14-12M276 274h18M150 256l-12-12" class="l"/><use href="#mybed"/></svg>
+</section>
+
+<section class="scene">
+<div class="cap"><b>Desayuno</b><p>Miras al suelo. El desayuno sale de debajo de la cama.</p><p>Alguien empuja la bandeja. No ves a nadie.</p></div>
+<svg class="pov" viewBox="0 0 360 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="360" height="560" class="d"/><g opacity=".35"><path d="M0 300h360M0 380h360M0 460h360M0 540h360" stroke="#3b4590" stroke-width="2"/></g><g class="tray"><rect x="70" y="270" width="220" height="150" rx="14" class="y"/><circle cx="130" cy="340" r="34" class="f"/><circle cx="130" cy="340" r="22" fill="#6b4a3a"/><path d="M166 340h14" class="l"/><ellipse cx="228" cy="330" rx="36" ry="20" class="p"/><path d="M204 326q24-18 48 0" fill="none" stroke="#e0607a" stroke-width="4"/><rect x="200" y="372" width="60" height="26" rx="6" class="f"/></g><rect x="0" y="0" width="360" height="240" class="f"/><path d="M0 200q180-30 360 0" fill="none" stroke="#f2a7b5" stroke-width="7" opacity=".6"/><rect x="0" y="236" width="360" height="26" fill="#0a0d22"/></svg>
+</section>
+
+<section class="scene">
+<div class="cap"><b>Comedor</b><p>Abres la carta. Tiene un solo plato.</p><p>No eliges nada.</p></div>
+<svg class="pov" viewBox="0 0 360 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#room"/><rect x="0" y="360" width="360" height="200" class="f"/><rect x="82" y="150" width="196" height="270" rx="8" class="f" stroke="#1b2145" stroke-width="3"/><text x="180" y="200" font-size="24" text-anchor="middle" class="n">CARTA</text><path d="M120 216h120" stroke="#f2a7b5" stroke-width="4" stroke-linecap="round"/><text x="180" y="296" font-size="26" text-anchor="middle" class="n">Lo de hoy.</text><path d="M120 316h120" stroke="#f2a7b5" stroke-width="4" stroke-linecap="round"/><use href="#hand" transform="translate(96 404) rotate(14)"/><use href="#hand" transform="translate(264 404) rotate(-14) scale(-1 1)"/></svg>
+</section>
+
+<section class="scene" data-d="8">
+<div class="cap"><b>Una duda</b><p>No sabes si siesta o más siesta.</p><p>Oso, el mayordomo de peluche, tira un dado y decide.</p></div>
+<svg class="pov" viewBox="0 0 360 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#room"/><circle cx="132" cy="186" r="22" class="p"/><circle cx="228" cy="186" r="22" class="p"/><circle cx="180" cy="236" r="62" class="p"/><ellipse cx="180" cy="256" rx="26" ry="20" class="f"/><circle cx="180" cy="248" r="7" class="n"/><circle cx="158" cy="220" r="5" class="n"/><circle cx="202" cy="220" r="5" class="n"/><rect x="120" y="296" width="120" height="100" rx="40" class="p"/><path d="M180 308l-26-14v28zM180 308l26-14v28z" class="y"/><g class="die"><rect x="232" y="352" width="44" height="44" rx="9" class="f"/><circle cx="244" cy="364" r="4" class="n"/><circle cx="254" cy="374" r="4" class="n"/><circle cx="264" cy="384" r="4" class="n"/></g><use href="#mybed"/></svg>
+</section>
+
+<section class="scene" data-d="8">
+<div class="cap"><b>Pensador de guardia</b><p>Le cuentas tu problema.</p><p>Lo piensa él. Tú te duermes.</p></div>
+<svg class="pov" viewBox="0 0 360 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#room"/><rect x="96" y="250" width="150" height="140" rx="24" class="w" stroke="#eef0fb" stroke-width="3"/><rect x="82" y="300" width="34" height="96" rx="14" class="w" stroke="#eef0fb" stroke-width="3"/><rect x="226" y="300" width="34" height="96" rx="14" class="w" stroke="#eef0fb" stroke-width="3"/><circle cx="170" cy="262" r="24" class="k"/><rect x="134" y="288" width="72" height="90" rx="22" class="p"/><path d="M160 262h6M176 262h6" stroke="#1b2145" stroke-width="3" stroke-linecap="round"/><circle cx="206" cy="226" r="5" class="f"/><circle cx="222" cy="208" r="8" class="f"/><ellipse cx="264" cy="176" rx="46" ry="30" class="f"/><text x="264" y="192" font-size="42" text-anchor="middle" class="n blink">?</text><use href="#mybed"/></svg>
+</section>
+
+<section class="scene">
+<div class="cap"><b>Gimnasio</b><p>También tiene camas.</p><p>Miras un vídeo de gente haciendo ejercicio.</p></div>
+<svg class="pov" viewBox="0 0 360 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#room"/><rect x="70" y="150" width="220" height="150" rx="8" class="d" stroke="#eef0fb" stroke-width="3"/><g class="run" stroke="#f6d77a" stroke-width="5" fill="none" stroke-linecap="round"><circle cx="180" cy="186" r="11" fill="#f6d77a" stroke="none"/><path d="M180 198l-6 40-24 22M174 238l24 14v26M178 208l-26 10M179 208l24 14"/></g><path d="M90 284h180" stroke="#3b4590" stroke-width="4"/><g class="f"><rect x="60" y="350" width="50" height="8" rx="4"/><rect x="56" y="340" width="10" height="28" rx="4"/><rect x="104" y="340" width="10" height="28" rx="4"/><rect x="250" y="350" width="50" height="8" rx="4"/><rect x="246" y="340" width="10" height="28" rx="4"/><rect x="294" y="340" width="10" height="28" rx="4"/></g><use href="#mybed"/></svg>
+</section>
+
+<section class="scene" data-d="8">
+<div class="cap"><b>Es pronto</b><p>Nadie puede pensar en nada.</p><p>Por eso hay fuego y una pecera. Ocupan la cabeza sin pedirle nada.</p></div>
+<svg class="pov" viewBox="0 0 360 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#room"/><rect x="50" y="210" width="150" height="180" rx="8" class="w" stroke="#eef0fb" stroke-width="3"/><rect x="74" y="250" width="102" height="140" rx="50" class="d"/><path class="y flame" d="M125 382c-30 0-36-34-16-54 2 16 12 16 12 2 0-18 10-30 20-38-2 20 20 28 20 56 0 20-14 34-36 34z"/><rect x="220" y="250" width="100" height="80" rx="8" fill="#3b6aa0" stroke="#eef0fb" stroke-width="3"/><g class="peek"><ellipse cx="262" cy="290" rx="16" ry="9" class="p"/><path d="M246 290l-11-8v16z" class="p"/><circle cx="269" cy="288" r="2" class="n"/></g><rect x="228" y="330" width="84" height="56" class="w"/><use href="#mybed"/></svg>
+</section>
+
+<section class="scene dim" data-d="8">
+<div class="cap"><b>Siesta</b><p>Suena el gong.</p><p>Se apaga todo el edificio a la vez.</p></div>
+<svg class="pov" viewBox="0 0 360 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#room"/><path d="M100 150h160M124 150v30M236 150v30" class="l"/><circle cx="180" cy="250" r="72" class="y"/><circle cx="180" cy="250" r="48" fill="none" stroke="#d9b84f" stroke-width="4"/><circle cx="180" cy="250" r="9" fill="#d9b84f"/><use href="#mybed"/></svg>
+</section>
+
+<section class="scene">
+<div class="cap"><b>Sigue siendo pronto</b><p>Te despiertas. No sabes cuánto has dormido.</p><p>En el calendario sigue siendo domingo.</p></div>
+<svg class="pov" viewBox="0 0 360 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#room"/><rect x="50" y="160" width="110" height="150" rx="6" fill="#f6d77a" opacity=".85" stroke="#eef0fb" stroke-width="4"/><path d="M105 160v150M50 235h110" class="l"/><rect x="196" y="170" width="116" height="130" rx="8" class="f"/><path d="M196 180a10 10 0 0110-10h96a10 10 0 0110 10v24H196z" class="p"/><text x="254" y="266" font-size="36" text-anchor="middle" class="n">DOM</text><use href="#mybed"/></svg>
+</section>
+
+<section class="scene" data-d="8">
+<div class="cap"><b>Salida</b><p>No hay check-out. Sales cuando te despiertes.</p><p>Como no te levantas, te sacan rodando en la cama.</p></div>
+<svg class="pov walk" viewBox="0 0 360 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#hall"/><rect x="150" y="210" width="60" height="120" fill="#f6d77a"/><polygon points="18,240 60,268 60,470 18,560" fill="#3b4590" opacity=".8"/><polygon points="342,240 300,268 300,470 342,560" fill="#3b4590" opacity=".8"/><use href="#mybed"/></svg>
+</section>
+
+<section class="scene" data-d="8">
+<div class="cap"><b>En la puerta</b><p>Una mano te da la nota del pensador, con la respuesta.</p><p>Y tu justificante. Como el del médico.</p></div>
+<svg class="pov" viewBox="0 0 360 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#room"/><rect x="230" y="140" width="130" height="250" class="y"/><g class="give"><rect x="-20" y="250" width="110" height="34" rx="14" fill="url(#st)" stroke="#eef0fb" stroke-opacity=".3"/><rect x="74" y="246" width="40" height="40" rx="16" class="k"/><rect x="96" y="222" width="70" height="52" rx="4" class="p"/><path d="M106 240h50M106 254h36" stroke="#1b2145" stroke-width="3" stroke-linecap="round"/></g><rect x="84" y="320" width="196" height="190" rx="6" class="f" stroke="#1b2145" stroke-width="3"/><text x="100" y="354" font-size="17" class="n">JUSTIFICANTE</text><text x="100" y="388" font-size="14" class="n" font-weight="500">No hizo nada.</text><text x="100" y="412" font-size="14" class="n" font-weight="500">No pensó nada.</text><g class="stamp"><rect x="150" y="436" width="116" height="48" rx="5" fill="none" stroke="#d2536b" stroke-width="4" transform="rotate(-8 208 460)"/><text x="208" y="457" font-size="13" text-anchor="middle" fill="#d2536b" transform="rotate(-8 208 460)">PERMISO</text><text x="208" y="474" font-size="13" text-anchor="middle" fill="#d2536b" transform="rotate(-8 208 460)">CONCEDIDO</text></g><use href="#hand" transform="translate(120 520) rotate(8)"/></svg>
+</section>
+
+<section class="scene" data-d="8">
+<div class="cap"><b>Fuera, otra vez con hora</b><p>Te devuelven el móvil.</p><p>Tu correo ha contestado solo.</p></div>
+<svg class="pov" viewBox="0 0 360 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="360" height="560" fill="#3b6aa0"/><rect y="420" width="360" height="140" class="d"/><circle cx="300" cy="170" r="26" class="y"/><use href="#hand" transform="translate(190 420) scale(1.5)"/><rect x="92" y="160" width="176" height="300" rx="22" class="n" stroke="#eef0fb" stroke-width="3"/><rect x="104" y="180" width="152" height="260" rx="10" class="f"/><text x="116" y="210" font-size="10" fill="#5a6194">RESPUESTA AUTOMÁTICA</text><text x="116" y="250" font-size="19" class="n">Estoy en el</text><text x="116" y="274" font-size="19" class="n">Lazy Hotel.</text><text x="116" y="316" font-size="14" class="n" font-weight="500">No estoy pensando</text><text x="116" y="336" font-size="14" class="n" font-weight="500">en esto.</text><path d="M116 360h80" stroke="#f2a7b5" stroke-width="4" stroke-linecap="round"/></svg>
+</section>
+
+<section class="scene end" data-d="8">
+<h2>No compraste una habitación.</h2>
+<p>Compraste permiso para no hacer nada. Ni pensar nada.</p>
+<button class="again" id="again" type="button">Ver otra vez</button>
+</section>
+
+<div id="ctl">
+<button class="ghost" id="prev" type="button">Atrás</button>
+<span id="count"></span>
+<button id="play" type="button">Pausa</button>
+</div>
+</main>
+
+<script>
+(function(){
+var sc=[].slice.call(document.querySelectorAll('.scene')),bars=document.getElementById('bars'),
+play=document.getElementById('play'),count=document.getElementById('count'),stage=document.getElementById('stage'),
+i=0,t=0,last=0,reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,playing=!reduced,fills=[];
+sc.forEach(function(){var s=document.createElement('i'),b=document.createElement('b');s.appendChild(b);bars.appendChild(s);fills.push(b)});
+function dur(){return (parseFloat(sc[i].dataset.d)||7)*1000}
+function label(){play.textContent=playing?'Pausa':(i===sc.length-1&&t>=dur()?'Repetir':'Reproducir')}
+function show(n,first){n=Math.max(0,Math.min(sc.length-1,n));
+ if(!first&&n!==i){stage.classList.remove('blinking');void stage.offsetWidth;stage.classList.add('blinking')}
+ i=n;t=0;
+ sc.forEach(function(s,k){s.classList.toggle('on',k===i)});
+ fills.forEach(function(b,k){b.style.width=k<i?'100%':'0'});
+ count.textContent=(i+1)+' / '+sc.length;label()}
+function tick(now){var dt=last?now-last:0;last=now;
+ if(playing){t+=Math.min(dt,200);var d=dur();
+  if(t>=d){if(i<sc.length-1)show(i+1);else{t=d;playing=false;label()}}
+  fills[i].style.width=Math.min(100,t/dur()*100)+'%'}
+ requestAnimationFrame(tick)}
+function restart(){playing=true;show(0)}
+play.addEventListener('click',function(e){e.stopPropagation();
+ if(!playing&&i===sc.length-1&&t>=dur())return restart();playing=!playing;label()});
+document.getElementById('prev').addEventListener('click',function(e){e.stopPropagation();show(i-1)});
+document.getElementById('again').addEventListener('click',function(e){e.stopPropagation();restart()});
+stage.addEventListener('click',function(e){var r=stage.getBoundingClientRect();
+ if(e.clientX-r.left<r.width*.3)show(i-1);else if(i<sc.length-1)show(i+1)});
+document.addEventListener('keydown',function(e){
+ if(e.key==='ArrowRight')show(i+1);else if(e.key==='ArrowLeft')show(i-1);
+ else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();playing=!playing;label()}});
+show(0,true);requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
